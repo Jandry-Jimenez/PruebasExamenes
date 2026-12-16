@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEST - TEMA 2: OPERACIONES DE PUESTA EN MARCHA, REGULACIÓN Y CONTROL (PARQUES EÓLICOS)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .seb-locked {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-sky-200 selection:text-sky-950">
+  <!-- Barra superior fija con título, banco de preguntas, Safe Exam Browser, temporizador y acciones -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-900 text-emerald-400 font-extrabold text-sm shrink-0 shadow-sm">
+          T2
+        </span>
+        <div class="min-w-0">
+          <h1 id="main-title" class="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words">
+            TEST - TEMA 2: OPERACIONES DE PUESTA EN MARCHA, REGULACIÓN Y CONTROL (PARQUES EÓLICOS)
+          </h1>
+          <div class="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-slate-500">
+            <span id="mode-indicator" class="inline-flex items-center gap-1 font-medium text-slate-700">
+              Modo: 40 preguntas originales (orden base)
+            </span>
+            <span>·</span>
+            <span id="attempt-indicator" class="tabular-nums">Intento #1</span>
+            <span>·</span>
+            <span id="seb-env-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+              Navegador estándar
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controles de Safe Exam Browser, generación de preguntas, temporizador y cierre -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <!-- Botón Safe Exam Browser -->
+        <button
+          id="btn-open-seb-modal"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition cursor-pointer"
+          title="Abrir opciones de Safe Exam Browser (SEB), descargar archivo .seb o activar modo bloqueo"
+        >
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Safe Exam Browser</span>
+        </button>
+
+        <!-- Control para generar nuevas preguntas sustituyendo parte del test -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <select
+            id="replace-count-select"
+            aria-label="Cantidad de preguntas a sustituir"
+            class="bg-white text-slate-800 text-xs font-semibold rounded-lg px-2 py-1.5 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer"
+          >
+            <option value="10">Sustituir 10 preg.</option>
+            <option value="15">Sustituir 15 preg.</option>
+            <option value="20" selected>Sustituir 20 preg.</option>
+          </select>
+          <button
+            id="btn-generate-more"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer"
+            title="Sustituye preguntas del test por nuevas preguntas técnicas del PDF Tema 2 y baraja orden y respuestas"
+          >
+            Generar nuevas
+          </button>
+          <button
+            id="btn-restore-original"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
+            title="Restaura las 40 preguntas originales literales"
+          >
+            40 originales
+          </button>
+        </div>
+
+        <!-- Temporizador de 60:00 -->
+        <div id="timer-box" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-semibold text-sm tabular-nums">
+          <svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+          <span id="timer-display">60:00</span>
+        </div>
+
+        <button
+          id="btn-pause"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
+          aria-label="Pausar o reanudar temporizador"
+        >
+          Pausar
+        </button>
+
+        <button
+          id="btn-finish-top"
+          type="button"
+          class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition cursor-pointer"
+        >
+          Finalizar examen
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner de aviso / notificación no bloqueante -->
+  <div id="status-banner" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pt-4">
+    <div id="status-banner-inner" class="rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 border">
+      <span id="status-banner-text"></span>
+      <button id="btn-close-banner" type="button" class="text-xs underline opacity-80 hover:opacity-100 cursor-pointer shrink-0">
+        Cerrar
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenedor principal -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6">
+    <!-- Vista del cuestionario activo -->
+    <section id="quiz-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Columna izquierda: tarjeta de pregunta actual -->
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 md:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="question-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-sky-50 text-sky-700 border border-sky-200">
+              Pregunta 1 de 40
+            </span>
+            <span id="question-source-tag" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+              Original
+            </span>
+            <span id="question-answered-tag" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Respondida
+            </span>
+          </div>
+
+          <button
+            id="btn-mark-review"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50 hover:text-amber-800 hover:border-amber-200"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            <span id="mark-review-label">Marcar para revisión</span>
+          </button>
+        </div>
+
+        <!-- Enunciado literal -->
+        <h2 id="question-text" class="text-base sm:text-lg md:text-xl font-semibold text-slate-900 leading-relaxed mb-6"></h2>
+
+        <!-- Opciones a, b, c, d asignadas dinámicamente -->
+        <div id="options-container" class="space-y-3" role="radiogroup" aria-labelledby="question-text"></div>
+
+        <!-- Limpiar selección y atajos -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs text-slate-400">
+            Atajos: teclas <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono">A/B/C/D</kbd> o <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono">1-4</kbd> para responder · <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono">→</kbd> para navegar
+          </span>
+          <button
+            id="btn-clear-option"
+            type="button"
+            class="text-xs font-medium text-slate-500 hover:text-slate-800 underline cursor-pointer"
+          >
+            Borrar respuesta seleccionada
+          </button>
+        </div>
+
+        <!-- Controles anterior / siguiente -->
+        <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button
+            id="btn-prev"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Anterior
+          </button>
+
+          <button
+            id="btn-next"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-40 disabled:pointer-events-none shadow-sm transition cursor-pointer"
+          >
+            Siguiente
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Columna derecha: panel de navegación, filtros y progreso -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-5">
+        <div>
+          <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-700 mb-2">
+            <span>Progreso del examen</span>
+            <span id="progress-counter" class="tabular-nums text-sky-700">0 / 40 respondidas</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+            <div id="progress-bar" class="h-full bg-sky-600 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+          </div>
+          <div class="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-sky-600 inline-block"></span> Respondida
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-amber-100 border border-amber-400 inline-block"></span> Marcada
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Sin responder
+            </span>
+          </div>
+        </div>
+
+        <!-- Filtros de preguntas -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+            Filtrar preguntas
+          </label>
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button
+              type="button"
+              data-filter="all"
+              class="filter-btn px-2 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition cursor-pointer"
+            >
+              Todas (<span id="count-all">40</span>)
+            </button>
+            <button
+              type="button"
+              data-filter="unanswered"
+              class="filter-btn px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              Sin resp. (<span id="count-unanswered">40</span>)
+            </button>
+            <button
+              type="button"
+              data-filter="marked"
+              class="filter-btn px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              Marcadas (<span id="count-marked">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Cuadrícula de números 1 a 40 -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Mapa de preguntas
+            </span>
+            <span id="filter-empty-msg" class="hidden text-xs text-amber-700 font-medium">
+              Sin coincidencias
+            </span>
+          </div>
+          <div id="question-grid" class="grid grid-cols-8 sm:grid-cols-10 lg:grid-cols-8 gap-1.5"></div>
+        </div>
+
+        <!-- Botón finalizar inferior -->
+        <button
+          id="btn-finish-bottom"
+          type="button"
+          class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition cursor-pointer"
+        >
+          Finalizar y corregir examen
+        </button>
+      </aside>
+    </section>
+
+    <!-- Vista de resultados y revisión detallada -->
+    <section id="results-view" class="hidden space-y-6">
+      <!-- Resumen de puntuación -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 pb-6 border-b border-slate-100">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span id="result-status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                Examen finalizado
+              </span>
+              <span id="result-pass-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold"></span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+              Resultados del cuestionario
+            </h2>
+            <p id="result-time-info" class="text-sm text-slate-500 mt-1 tabular-nums"></p>
+            <p class="text-xs text-sky-700 font-medium mt-1.5">
+              Aviso: Al iniciar un nuevo intento o renovar preguntas, se aleatorizará automáticamente tanto el orden de las preguntas como el de las opciones a), b), c), d).
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="btn-retry-shuffled"
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition cursor-pointer"
+            >
+              Repetir examen (orden aleatorio)
+            </button>
+            <button
+              id="btn-generate-more-results"
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer"
+            >
+              Generar nuevas preguntas (renovar test)
+            </button>
+            <button
+              id="btn-restore-original-results"
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer"
+            >
+              Restaurar 40 originales
+            </button>
+            <!-- Enlace de salida segura compatible con Safe Exam Browser -->
+            <a
+              id="btn-seb-quit-link"
+              href="#seb-quit"
+              class="hidden px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition cursor-pointer"
+            >
+              Cerrar Safe Exam Browser
+            </a>
+          </div>
+        </div>
+
+        <!-- Métricas principales: Porcentaje y Calificación del 1 al 10 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <div class="rounded-2xl bg-sky-50/80 border border-sky-200 p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-sky-700">Porcentaje de aciertos</div>
+            <div id="res-percentage" class="text-3xl font-extrabold text-sky-950 mt-1 tabular-nums">0.00%</div>
+            <div class="text-xs text-sky-700/80 mt-1">Fórmula: (aciertos / 40) × 100</div>
+          </div>
+
+          <div class="rounded-2xl bg-indigo-50/80 border border-indigo-200 p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-indigo-700">Calificación (1 al 10)</div>
+            <div id="res-grade-10" class="text-3xl font-extrabold text-indigo-950 mt-1 tabular-nums">1.00 / 10</div>
+            <div id="res-grade-note" class="text-xs text-indigo-700/80 mt-1 tabular-nums"></div>
+          </div>
+
+          <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Aciertos</div>
+            <div id="res-correct" class="text-3xl font-extrabold text-emerald-950 mt-1 tabular-nums">0 / 40</div>
+            <div class="text-xs text-emerald-700/80 mt-1">Respuestas correctas</div>
+          </div>
+
+          <div class="rounded-2xl bg-rose-50/80 border border-rose-200 p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-rose-700">Fallos / En blanco</div>
+            <div id="res-wrong-blank" class="text-3xl font-extrabold text-rose-950 mt-1 tabular-nums">0 / 0</div>
+            <div class="text-xs text-rose-700/80 mt-1">Incorrectas / Sin responder</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros de revisión -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <h3 class="text-lg font-bold text-slate-900">Revisión detallada pregunta por pregunta</h3>
+          <div class="flex flex-wrap gap-2" id="review-filter-group">
+            <button type="button" data-review-filter="all" class="rev-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white cursor-pointer">
+              Todas (40)
+            </button>
+            <button type="button" data-review-filter="incorrect" class="rev-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              Falladas
+            </button>
+            <button type="button" data-review-filter="blank" class="rev-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              En blanco
+            </button>
+            <button type="button" data-review-filter="correct" class="rev-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              Acertadas
+            </button>
+          </div>
+        </div>
+
+        <div id="review-list" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de configuración y lanzamiento de Safe Exam Browser (SEB) -->
+  <div id="seb-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Configuración Safe Exam Browser (SEB)</h3>
+            <p class="text-xs text-slate-500">Entorno seguro para evaluación controlada de 60 minutos</p>
+          </div>
+        </div>
+        <button id="btn-close-seb-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Cerrar ventana">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Estado detectado -->
+      <div id="seb-modal-status" class="rounded-xl p-3.5 border bg-slate-50 border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+
+      <!-- Opciones para configurar el archivo .seb -->
+      <div class="space-y-4">
+        <div>
+          <label for="seb-start-url" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            1. URL del examen que abrirá Safe Exam Browser
+          </label>
+          <input
+            id="seb-start-url"
+            type="url"
+            placeholder="https://tu-servidor.com/examen-tema2.html"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
+          <p class="text-xs text-slate-500 mt-1">
+            Si estás ejecutando este archivo en local (<code class="font-mono bg-slate-100 px-1 rounded">file://</code>) o en un enlace web alojado, se rellena automáticamente con la dirección actual. También puedes guardar este HTML como archivo local y descargar el <code class="font-mono bg-slate-100 px-1 rounded">.seb</code>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="seb-quit-url" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              2. URL de salida segura (Quit URL)
+            </label>
+            <input
+              id="seb-quit-url"
+              type="text"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+            <p class="text-xs text-slate-500 mt-1">
+              Al pulsar «Cerrar Safe Exam Browser» tras terminar el test, SEB saldrá limpiamente sin pedir contraseña.
+            </p>
+          </div>
+
+          <div>
+            <label for="seb-view-mode" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              3. Modo de ventana en SEB
+            </label>
+            <select
+              id="seb-view-mode"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer"
+            >
+              <option value="1" selected>Pantalla completa / Quiosco (recomendado)</option>
+              <option value="0">Ventana principal maximizada</option>
+            </select>
+            <p class="text-xs text-slate-500 mt-1">
+              Bloquea barra de direcciones, recarga externa, nuevas pestañas e inspección.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones de descarga y lanzamiento -->
+      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-2.5">
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="btn-download-seb-config"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Descargar archivo Examen_Tema2.seb
+          </button>
+
+          <button
+            id="btn-download-standalone-html"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer"
+            title="Descarga este examen como archivo HTML autónomo"
+          >
+            Descargar examen (.html)
+          </button>
+        </div>
+
+        <button
+          id="btn-toggle-strict-kiosk"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+        >
+          Activar modo vigilancia en navegador
+        </button>
+      </div>
+
+      <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 leading-relaxed">
+        <strong>Cómo abrirlo con Safe Exam Browser:</strong>
+        <ol class="list-decimal list-inside mt-1 space-y-0.5">
+          <li>Si estás abriendo el examen desde una web pública o servidor local (<code class="font-mono">http://</code> o <code class="font-mono">https://</code>), descarga <strong>Examen_Tema2.seb</strong> y haz doble clic sobre él: Safe Exam Browser se abrirá automáticamente cargando este test.</li>
+          <li>Si vas a abrirlo sin conexión desde tu equipo, descarga ambos archivos (<strong>examen_tema2.html</strong> y <strong>Examen_Tema2.seb</strong>) en la misma carpeta o indica la ruta <code class="font-mono">file:///...</code> en la casilla superior antes de descargar el <code class="font-mono">.seb</code>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BANCO BASE DE 40 PREGUNTAS ORIGINALES (LITERALES - SIN MODIFICAR NADA)
+    // =========================================================================
+    const BASE_QUESTIONS = [
+      {
+        id: "P1",
+        isExtra: false,
+        question: "1. Medir una magnitud física consiste en...",
+        options: [
+          "Obtener la media de varias lecturas para reducir el error",
+          "Compararla con un patrón o cantidad de la misma magnitud definida como unidad y determinar cuántas veces lo contiene",
+          "Convertirla en una señal eléctrica normalizada",
+          "Comprobar que el instrumento está calibrado antes de usarlo"
+        ],
+        correctIndex: 1,
+        note: "El resultado de la medida se expresa con un número seguido de la correspondiente unidad."
+      },
+      {
+        id: "P2",
+        isExtra: false,
+        question: "2. ¿Qué diferencia a un sensor de un transductor?",
+        options: [
+          "El sensor solo trabaja con señales digitales",
+          "El transductor necesita alimentación externa y el sensor no",
+          "El sensor está siempre en contacto con la variable de instrumentación",
+          "El sensor no puede conectarse a un indicador"
+        ],
+        correctIndex: 2,
+        note: "El sensor se distingue por estar siempre en contacto con la variable de instrumentación."
+      },
+      {
+        id: "P3",
+        isExtra: false,
+        question: "3. Un sistema de medida de variables físicas está formado por...",
+        options: [
+          "El equipo de medición, que es esencialmente una tarjeta electrónica, y el dispositivo sensor",
+          "Un PLC y un ordenador central",
+          "Una unidad MTU y varias RTU",
+          "Un anemómetro y una veleta"
+        ],
+        correctIndex: 0,
+        note: "Equipo de medición (tarjeta electrónica) y dispositivo sensor, distinto según lo que se mida."
+      },
+      {
+        id: "P4",
+        isExtra: false,
+        question: "4. Los transductores piezoeléctricos basan su funcionamiento en...",
+        options: [
+          "El campo magnético que genera una corriente eléctrica",
+          "La piezoelectricidad de materiales cerámicos como el cuarzo o el titanato de bario",
+          "La variación de carga entre dos placas con una membrana cargada",
+          "La emisión de luz de un semiconductor"
+        ],
+        correctIndex: 1,
+        note: "Una fuerza externa desplaza cargas e induce una corriente de desplazamiento y un campo eléctrico."
+      },
+      {
+        id: "P5",
+        isExtra: false,
+        question: "5. El anemómetro, que transforma la energía mecánica del viento sobre las cazoletas en energía eléctrica, es un transductor...",
+        options: [
+          "Piezoeléctrico",
+          "Fotoeléctrico",
+          "Electrostático",
+          "Electromecánico"
+        ],
+        correctIndex: 3,
+        note: "Convierte energía mecánica del viento en energía eléctrica."
+      },
+      {
+        id: "P6",
+        isExtra: false,
+        question: "6. ¿Qué transductores se emplean para medir temperatura?",
+        options: [
+          "Fotorresistencias, fotodiodos y fototransistores",
+          "Finales de carrera, inductivos y capacitivos",
+          "Termorresistencias, termistores, termopares y pirómetros",
+          "Tacómetros mecánicos y eléctricos"
+        ],
+        correctIndex: 2,
+        note: "Termorresistencias, termistores, termopares y pirómetros."
+      },
+      {
+        id: "P7",
+        isExtra: false,
+        question: "7. El sistema SCADA de un parque eólico sirve para...",
+        options: [
+          "Conocer de forma remota el estado del parque, gestionar la adquisición de datos y realizar el telecontrol",
+          "Medir la resistencia de aislamiento de cada aerogenerador",
+          "Sustituir a los equipos de protección ante faltas",
+          "Regular el ángulo de paso de las palas sin intervención eléctrica"
+        ],
+        correctIndex: 0,
+        note: "Permite identificar rápido los elementos problemáticos y la comunicación bidireccional con el control remoto."
+      },
+      {
+        id: "P8",
+        isExtra: false,
+        question: "8. La MTU de un sistema SCADA...",
+        options: [
+          "Recoge las señales analógicas de campo de cada aerogenerador",
+          "Recibe datos, almacena información y envía señales de respuesta y actuación al control remoto",
+          "Convierte las señales de los sensores en pulsos de frecuencia",
+          "Gestiona solo la comunicación entre RTU y sensores"
+        ],
+        correctIndex: 1,
+        note: "Incluye el interface del operador, control de visualización y pantallas de estado."
+      },
+      {
+        id: "P9",
+        isExtra: false,
+        question: "9. Las RTU de un sistema SCADA...",
+        options: [
+          "Almacenan el histórico de producción de todo el parque",
+          "Gestionan las comunicaciones con los sistemas de gestión de la empresa",
+          "Recogen las señales analógicas de sensores y actuadores, las almacenan y las envían al computador central",
+          "Son los transformadores de medida de la subestación"
+        ],
+        correctIndex: 2,
+        note: "Nivel de campo, entre RTU y sensores/actuadores."
+      },
+      {
+        id: "P10",
+        isExtra: false,
+        question: "10. Para relacionar la tensión que entrega el sensor de pitch con el paso en grados se utiliza...",
+        options: [
+          "Una tabla de conversión integrada en el programa informático",
+          "Un controlador PID",
+          "Una dinamo tacométrica",
+          "Un transformador de intensidad"
+        ],
+        correctIndex: 0,
+        note: "La señal va de la góndola a la base de torre, donde está el equipo de medida y registro."
+      },
+      {
+        id: "P11",
+        isExtra: false,
+        question: "11. El sensor inductivo situado en el freno, que mide la velocidad del eje del generador, proporciona...",
+        options: [
+          "24 pulsos por revolución",
+          "12 pulsos por revolución",
+          "1 pulso por revolución",
+          "3 pulsos por revolución"
+        ],
+        correctIndex: 3,
+        note: "El sensor del rotor de las palas da 24 pulsos por revolución."
+      },
+      {
+        id: "P12",
+        isExtra: false,
+        question: "12. La señal de la anemoveleta situada en la torre meteorológica llega al registrador de datos...",
+        options: [
+          "Directamente, sin ningún aislamiento",
+          "Conectando dos módulos de aislamiento DC en la entrada del data logger",
+          "A través de un transformador de tensión",
+          "Mediante una pinza amperimétrica"
+        ],
+        correctIndex: 1,
+        note: "Módulos de aislamiento DC en la entrada del registrador de la estación meteorológica."
+      },
+      {
+        id: "P13",
+        isExtra: false,
+        question: "13. El voltímetro y el amperímetro se conectan, respectivamente...",
+        options: [
+          "En paralelo a los puntos de medida y en serie con el receptor",
+          "En serie con el receptor y en paralelo a los puntos de medida",
+          "Ambos en serie",
+          "Ambos en paralelo"
+        ],
+        correctIndex: 0,
+        note: "El amperímetro va en serie con el receptor; el voltímetro, en paralelo."
+      },
+      {
+        id: "P14",
+        isExtra: false,
+        question: "14. El megóhmetro o megger mide...",
+        options: [
+          "La resistencia de puesta a tierra con picas de referencia",
+          "La secuencia de fases de un sistema trifásico",
+          "La resistencia de aislamiento, aplicando 250, 500 o 1000 V en corriente continua",
+          "La potencia activa y reactiva"
+        ],
+        correctIndex: 2,
+        note: "Tensiones conmutables en CC de 250, 500 y 1000 V."
+      },
+      {
+        id: "P15",
+        isExtra: false,
+        question: "15. Entre las condiciones de seguridad exigidas para iniciar la puesta en marcha está...",
+        options: [
+          "Que la realice una sola persona para evitar errores de coordinación",
+          "Mantener el rotor bloqueado durante toda la maniobra",
+          "Trabajar con viento por encima de la velocidad nominal",
+          "Que al menos dos personas estén presentes durante todo el tiempo que dure"
+        ],
+        correctIndex: 3,
+        note: "También hay que comprobar viento, temperatura y condiciones ambientales dentro del intervalo admisible."
+      },
+      {
+        id: "P16",
+        isExtra: false,
+        question: "16. Durante la puesta en marcha, el rotor...",
+        options: [
+          "Permanece bloqueado en todo momento",
+          "Debe estar desbloqueado, pero se bloquea si se accede al rotor o a alguna de sus partes",
+          "Se bloquea solo si el viento supera la velocidad nominal",
+          "Se desmonta para realizar los test"
+        ],
+        correctIndex: 1,
+        note: "Si se accede al rotor o a alguna de sus partes, las palas van en bandera o con el flap desplegado y los rodamientos bloqueados."
+      },
+      {
+        id: "P17",
+        isExtra: false,
+        question: "17. Para las pruebas de control del ángulo de posición de la pala...",
+        options: [
+          "Se mueven las tres palas a la vez para comparar valores",
+          "Se deja el rotor desbloqueado y la pala girada 90°",
+          "Se bloquea el rotor con la pala del test paralela al tubo y con todos los tornillos de bloqueo quitados",
+          "Se orienta la góndola a sotavento"
+        ],
+        correctIndex: 2,
+        note: "Es la condición previa a los test de pitch."
+      },
+      {
+        id: "P18",
+        isExtra: false,
+        question: "18. Las normas de actuación conocidas como las cinco reglas de oro...",
+        options: [
+          "Se aplican en baja tensión cuando no es posible trabajar sin tensión",
+          "Se aplican en los trabajos en alta tensión, junto con la cualificación y autorización del personal y una orden de trabajo procedimentada",
+          "Sustituyen a los EPI en los trabajos eléctricos",
+          "Solo se aplican en la primera puesta en tensión del parque"
+        ],
+        correctIndex: 1,
+        note: "En AT se exige personal cualificado y autorizado, orden de trabajo, equipamiento de seguridad y, como mínimo, dos personas."
+      },
+      {
+        id: "P19",
+        isExtra: false,
+        question: "19. En la energización de una torre...",
+        options: [
+          "La torre se energiza desde la torre siguiente",
+          "Se mantiene puesta a tierra la celda que se va a energizar",
+          "Se energiza generalmente desde la torre anterior, no debe haber nadie en la torre en la primera energización y después se comprueban tensiones y secuencia de fases",
+          "No es necesario seguir las instrucciones del fabricante"
+        ],
+        correctIndex: 2,
+        note: "Antes hay que comprobar que el circuito está abierto en la torre anterior y quitar la puesta a tierra de la celda."
+      },
+      {
+        id: "P20",
+        isExtra: false,
+        question: "20. En los aerogeneradores de palas fijas, la limitación de potencia por encima de la velocidad nominal se consigue...",
+        options: [
+          "Girando las palas con servomotores",
+          "Haciendo que la pala entre en pérdida aerodinámica",
+          "Frenando el eje rápido de forma continua",
+          "Variando la frecuencia de la red eléctrica"
+        ],
+        correctIndex: 1,
+        note: "La pala entra en pérdida aerodinámica por encima de la velocidad nominal."
+      },
+      {
+        id: "P21",
+        isExtra: false,
+        question: "21. Cuando el sistema de control detecta un parámetro fuera de rango, actúa sobre los servomecanismos del ángulo de paso y coloca la pala...",
+        options: [
+          "En posición de bandera, con un ángulo de 90°",
+          "Con un ángulo de 0° durante un minuto",
+          "Paralela al plano de giro",
+          "En paso negativo para aumentar la potencia"
+        ],
+        correctIndex: 0,
+        note: "Posición de bandera con 90° al normalizarse todo, el sistema reanuda el arranque."
+      },
+      {
+        id: "P22",
+        isExtra: false,
+        question: "22. El control por pérdida aerodinámica...",
+        options: [
+          "Es el más moderno y ha sustituido al cambio de paso en las máquinas grandes",
+          "Es el sistema tradicional, muy usado en aerogeneradores tripala, y necesita dispositivos adicionales de frenado como los aerofrenos o flaps",
+          "Permite extraer energía de forma óptima en un margen muy amplio de vientos",
+          "No requiere ningún dispositivo móvil adicional"
+        ],
+        correctIndex: 1,
+        note: "Los aerofrenos o flaps despegados son el recurso de frenado asociado."
+      },
+      {
+        id: "P23",
+        isExtra: false,
+        question: "23. El control por cambio de paso...",
+        options: [
+          "Solo se aplica a aerogeneradores bipala",
+          "Carece de partes móviles, por lo que apenas necesita mantenimiento",
+          "Permite una extracción óptima en un amplio margen de velocidades de viento, pero lleva asociadas partes móviles complejas con más riesgo de fallo y mayor mantenimiento",
+          "No sirve como protección frente a vientos altos"
+        ],
+        correctIndex: 2,
+        note: "Más rendimiento y seguridad ante vientos altos, a cambio de más piezas móviles y mantenimiento."
+      },
+      {
+        id: "P24",
+        isExtra: false,
+        question: "24. El método de orientación más utilizado en la actualidad es...",
+        options: [
+          "El timón de cola",
+          "Las pequeñas turbinas en eje vertical",
+          "La orientación pasiva a sotavento",
+          "El servomotor que engrana en una corona dentada, dirigido por una veleta y una dinamo tacométrica"
+        ],
+        correctIndex: 3,
+        note: "El motor de orientación gira en los dos sentidos; la veleta da la orientación y la dinamo tacométrica la velocidad del viento."
+      },
+      {
+        id: "P25",
+        isExtra: false,
+        question: "25. Los aerogeneradores que funcionan a sotavento, con aspas dotadas de cierta conicidad, emplean...",
+        options: [
+          "Orientación pasiva, cuyo inconveniente son las turbulencias que provoca la torre y los sobreesfuerzos de torsión en el eje",
+          "Orientación mediante motor y corona dentada",
+          "Orientación con timón de cola",
+          "Orientación mediante pequeñas turbinas"
+        ],
+        correctIndex: 0,
+        note: "Solo se ha usado en contados casos experimentales."
+      },
+      {
+        id: "P26",
+        isExtra: false,
+        question: "26. El sistema de frenado actúa con zapatas que friccionan sobre un disco situado...",
+        options: [
+          "En el eje lento, a la entrada del buje",
+          "En la corona de orientación de la góndola",
+          "En el eje rápido, normalmente a la salida de la multiplicadora",
+          "En el eje de la veleta"
+        ],
+        correctIndex: 2,
+        note: "El freno del eje de alta velocidad se alimenta desde la bomba a través de una válvula reductora de presión."
+      },
+      {
+        id: "P27",
+        isExtra: false,
+        question: "27. En los test del sistema de pitch...",
+        options: [
+          "Se mueven las tres palas simultáneamente para comparar respuestas",
+          "Se realizan siempre desde la subestación",
+          "No es necesario orientar la góndola al viento",
+          "Cada test se hace pala por pala, la pala del test se coloca al lado de la torre y, si hay que ajustar dentro del buje, se frena y se bloquea el rotor"
+        ],
+        correctIndex: 3,
+        note: "Además, la góndola debe orientarse al viento."
+      },
+      {
+        id: "P28",
+        isExtra: false,
+        question: "28. En los aerogeneradores de pequeña potencia el control suele ser...",
+        options: [
+          "Activo, con medición de múltiples variables",
+          "Simple y normalmente pasivo, mientras que en las máquinas grandes es más complicado y habitualmente activo",
+          "Exclusivamente hidráulico",
+          "Idéntico al de las máquinas de alta potencia"
+        ],
+        correctIndex: 1,
+        note: "El control activo mide múltiples variables mediante transductores muy fiables y precisos."
+      },
+      {
+        id: "P29",
+        isExtra: false,
+        question: "29. ¿Cuál de estos es un objetivo del sistema de control de un aerogenerador?",
+        options: [
+          "Aumentar la potencia del generador por encima de su valor de placa",
+          "Eliminar la necesidad de mantenimiento preventivo",
+          "Proteger el sistema frente a sobrevelocidades, vibraciones, sobrecalentamientos y enrollamiento de cables",
+          "Sustituir los sensores de campo por estimaciones del software"
+        ],
+        correctIndex: 2,
+        note: "También busca el funcionamiento automático, la conexión/desconexión del generador, señalizar averías y alargar la vida útil."
+      },
+      {
+        id: "P30",
+        isExtra: false,
+        question: "30. Entre los parámetros de red que supervisa el sistema de control están...",
+        options: [
+          "Frecuencia y tensión máximas y mínimas, sobretensión, corrientes asimétricas, sobrecarga del generador y corriente máxima",
+          "La temperatura de los devanados y del aceite de la multiplicadora",
+          "El enrollado y desenrollado de cables",
+          "La relación de pulsos entre el eje rápido y el lento"
+        ],
+        correctIndex: 0,
+        note: "Son parámetros de red, normalmente definidos en dos niveles."
+      },
+      {
+        id: "P31",
+        isExtra: false,
+        question: "31. Las alarmas que obligan a parar la máquina...",
+        options: [
+          "Permiten la reconexión automática cuando desaparece la causa",
+          "Solo informan de la anomalía sin detener el aerogenerador",
+          "Exigen la inspección del aerogenerador y su puesta en operación manual",
+          "Se registran únicamente en el ordenador del parque"
+        ],
+        correctIndex: 2,
+        note: "Otras alarmas permiten la reconexión automática y algunas solo informan sin parar la máquina."
+      },
+      {
+        id: "P32",
+        isExtra: false,
+        question: "32. Un sistema de control de lazo abierto...",
+        options: [
+          "Basa su acción de control en la salida del sistema",
+          "Tiene su acción de control independiente de la salida; suele ser temporizado y más estable, pero no reacciona ante perturbaciones externas imprevistas",
+          "Emplea siempre retroalimentación negativa",
+          "Se utiliza en todas las grandes máquinas eólicas"
+        ],
+        correctIndex: 1,
+        note: "No reacciona ante perturbaciones externas imprevistas; su exactitud depende de la calibración."
+      },
+      {
+        id: "P33",
+        isExtra: false,
+        question: "33. En un lazo cerrado con retroalimentación negativa...",
+        options: [
+          "La señal de error es la suma de la señal de entrada y la de salida",
+          "La acción de control no depende de la salida",
+          "La señal de error es la diferencia entre la entrada y la salida, y el sistema resulta estable",
+          "La señal de entrada permanece fija con independencia de la salida"
+        ],
+        correctIndex: 2,
+        note: "La acción de control depende de la salida; la retroalimentación positiva no es la habitual por inestable."
+      },
+      {
+        id: "P34",
+        isExtra: false,
+        question: "34. El control del aerogenerador suele estar físicamente realizado mediante un PLC, que incluye...",
+        options: [
+          "Una unidad central de procesamiento, una etapa de memoria con el programa de control, un dispositivo de visualización y una etapa de entradas/salidas con sus convertidores",
+          "Una tarjeta de adquisición de datos y un ordenador portátil",
+          "Únicamente transductores y actuadores hidráulicos",
+          "Un data logger y una estación meteorológica"
+        ],
+        correctIndex: 0,
+        note: "El programa de control permite modificar programas, recogida de datos, telecontrol e interconexión con la central meteorológica."
+      },
+      {
+        id: "P35",
+        isExtra: false,
+        question: "35. Los circuitos neumáticos en los aerogeneradores...",
+        options: [
+          "Son los más habituales para actuar el cambio de paso",
+          "Controlan el freno de orientación de la góndola",
+          "Sustituyen al grupo hidráulico en el freno del eje rápido",
+          "Se emplean poco; aparecen en acumuladores hidráulicos precargados con nitrógeno de algunos fabricantes"
+        ],
+        correctIndex: 3,
+        note: "En general son poco utilizados en aerogeneradores."
+      },
+      {
+        id: "P36",
+        isExtra: false,
+        question: "36. Las tres acciones que integran la familia de controladores PID son...",
+        options: [
+          "Proporcional, integral y derivativa",
+          "Proporcional, inducida y diferencial",
+          "Posicional, incremental y derivada",
+          "Previa, integral y direccional"
+        ],
+        correctIndex: 0,
+        note: "De su combinación surgen los controladores P, I, PI, PD y PID."
+      },
+      {
+        id: "P37",
+        isExtra: false,
+        question: "37. La acción derivativa (D)...",
+        options: [
+          "Da una salida proporcional al error acumulado",
+          "Tiene carácter de previsión y hace más rápida la acción de control, aunque amplifica el ruido y puede provocar saturación en el actuador",
+          "Elimina por completo el error de seguimiento",
+          "Es un modo de control lento"
+        ],
+        correctIndex: 1,
+        note: "Añadida a un controlador proporcional, da alta sensibilidad y corrige antes de que el error crezca."
+      },
+      {
+        id: "P38",
+        isExtra: false,
+        question: "38. Para el correcto funcionamiento de un controlador PID se necesita, al menos...",
+        options: [
+          "Un sensor que determine el estado del sistema, un controlador que genere la señal que gobierna al actuador y un actuador que modifique el sistema",
+          "Un PLC, una RTU y una MTU",
+          "Un data logger, un ordenador portátil y una tarjeta de adquisición",
+          "Un comparador y dos transductores"
+        ],
+        correctIndex: 0,
+        note: "El controlador resta el punto actual al valor de consigna, obtiene el error y genera la variable manipulada."
+      },
+      {
+        id: "P39",
+        isExtra: false,
+        question: "39. Los módulos de salidas analógicas...",
+        options: [
+          "Cuentan los pulsos que llegan por unidad de tiempo",
+          "Reciben una señal y la traducen a una tensión, útil para controlar aparatos cuya respuesta es proporcional a la tensión recibida",
+          "Se alimentan con un negativo común y detectan el cambio de estado de un contacto",
+          "Activan relés de estado sólido con las señales procedentes de la CPU"
+        ],
+        correctIndex: 1,
+        note: "Funcionan de forma inversa a los módulos de entradas analógicas."
+      },
+      {
+        id: "P40",
+        isExtra: false,
+        question: "40. En los diagramas de bloques aparecen cuatro elementos: bloque, flecha, nudo o comparador y...",
+        options: [
+          "Alarma",
+          "Actuador",
+          "Derivación",
+          "Transductor"
+        ],
+        correctIndex: 2,
+        note: "Los otros tres son bloque, flecha y nudo o comparador, y el diagrama se simplifica con operaciones de álgebra de bloques."
+      }
+    ];
+
+    // =========================================================================
+    // 2. BANCO ADICIONAL DE 20 PREGUNTAS TÉCNICAS DEL PDF TEMA 2 (CON DISTRACTORES)
+    // =========================================================================
+    const extraQuestions = [
+      {
+        id: "E1",
+        isExtra: true,
+        question: "En referencia al chequeo eléctrico mediante pinza amperimétrica para comprobar desequilibrios en instalaciones eléctricas:",
+        options: [
+          "Para verificar si existe desequilibrio en un sistema trifásico se introducen únicamente los tres hilos activos dentro de la pinza, de modo que si el circuito está equilibrado la indicación de intensidad debe ser cero",
+          "Para verificar si existe desequilibrio en un sistema trifásico se introducen los tres hilos activos junto con el conductor de protección dentro de la pinza, de modo que si el circuito está equilibrado la indicación de tensión debe ser máxima",
+          "Para verificar si existe desequilibrio en una instalación monofásica se introduce únicamente el conductor de fase dentro de la pinza, de modo que si el circuito está equilibrado la indicación de intensidad debe ser cero",
+          "Para verificar si existe desequilibrio en un sistema trifásico se conecta la pinza en paralelo entre dos fases activas, de modo que si el circuito está equilibrado la caída de tensión medida debe ser nula"
+        ],
+        correctIndex: 0,
+        note: "La pinza aprovecha el campo magnético del conductor; al abrazar los tres hilos activos trifásicos (o los dos hilos en monofásica), la suma vectorial de corrientes en un circuito equilibrado es cero."
+      },
+      {
+        id: "E2",
+        isExtra: true,
+        question: "En referencia a los equipos de medida eléctrica empleados en parques eólicos para comprobaciones de puesta a tierra y resistencia óhmica:",
+        options: [
+          "La medida de resistencias de puesta a tierra se realiza mediante el telurómetro empleando picas de referencia situadas a distancias determinadas, mientras que para medir resistencia con el óhmetro el circuito debe estar desconectado de la red y aislado",
+          "La medida de resistencias de puesta a tierra se realiza mediante el megóhmetro aplicando una tensión alterna de 1000 V entre fase y neutro, mientras que para medir resistencia con el óhmetro el circuito debe permanecer energizado en vacío",
+          "La medida de resistencias de puesta a tierra se realiza mediante el telurómetro conectado en serie con el transformador de intensidad, mientras que el óhmetro mide la resistencia de aislamiento sin desconectar el receptor de la red",
+          "La medida de resistencias de puesta a tierra se realiza mediante el analizador de red con picas de referencia en paralelo, mientras que el telurómetro aplica 250, 500 o 1000 V en corriente continua sobre los devanados"
+        ],
+        correctIndex: 0,
+        note: "El telurómetro mide resistencias de puesta a tierra con picas de referencia y cables específicos; el óhmetro exige circuito desconectado de la red y elemento aislado."
+      },
+      {
+        id: "E3",
+        isExtra: true,
+        question: "En referencia a las inspecciones mecánicas periódicas de un aerogenerador y la revisión de uniones atornilladas:",
+        options: [
+          "Los tornillos y sus pares de apriete deben inspeccionarse en los tres primeros meses tras la puesta en servicio; si un tornillo de una unión atornillada admite reapriete deben apretarse todos, y si está flojo debe sustituirse por uno nuevo",
+          "Los tornillos y sus pares de apriete deben inspeccionarse únicamente cada doce meses tras la puesta en servicio; si un tornillo de una unión atornillada está flojo debe reapretarse con llave dinamométrica de menos de 200 N sin sustituirlo",
+          "Los tornillos y sus pares de apriete deben inspeccionarse en los seis primeros meses tras la puesta en servicio; si un tornillo admite reapriete debe sustituirse únicamente ese elemento dejando intacto el resto de la unión",
+          "Los tornillos y sus pares de apriete deben revisarse mediante cámara termográfica en los tres primeros meses; si un tornillo está flojo basta con aplicar fijador anaeróbico sin necesidad de reemplazarlo ni revisar los adyacentes"
+        ],
+        correctIndex: 0,
+        note: "Según el temario, los pares de apriete se revisan en los 3 primeros meses; si uno admite apriete se aprietan todos y si está flojo se reemplaza por otro nuevo."
+      },
+      {
+        id: "E4",
+        isExtra: true,
+        question: "En referencia a los equipos y herramientas de diagnóstico preventivo y predictivo utilizados en el chequeo mecánico del aerogenerador:",
+        options: [
+          "Las cámaras termográficas miden la temperatura a distancia sin contacto físico para detectar puntos calientes en los componentes, mientras que el sonómetro mide el ruido producido por los componentes en el mantenimiento preventivo",
+          "Las cámaras termográficas miden las vibraciones mecánicas del eje lento por contacto directo con el cojinete, mientras que el sonómetro mide la resistencia de aislamiento de los devanados del generador asíncrono",
+          "El tacómetro mide el ruido aerodinámico de las palas en el mantenimiento predictivo, mientras que el medidor de vibraciones determina los armónicos de tensión e intensidad en el cuadro de baja tensión",
+          "Las cámaras termográficas requieren contacto directo con las barras colectoras para medir la corriente alterna, mientras que el sonómetro evalúa el par de apriete de los bulones mediante ultrasonidos"
+        ],
+        correctIndex: 0,
+        note: "Las cámaras termográficas detectan puntos calientes sin contacto físico; el sonómetro mide el ruido producido por los componentes."
+      },
+      {
+        id: "E5",
+        isExtra: true,
+        question: "En referencia a la comprobación y mantenimiento del sistema de orientación (Yaw) de un aerogenerador:",
+        options: [
+          "Las superficies deslizantes de la corona se engrasan mientras gira la máquina aplicando aproximadamente 200 gramos de grasa para la corona y 100 gramos para los dientes, comprobando además que el sistema detiene el giro y deshace vueltas cuando el enrollado de cables supera tres o cuatro vueltas",
+          "Las superficies deslizantes de la corona se engrasan con el rotor bloqueado aplicando aproximadamente 100 gramos de grasa para la corona y 200 gramos para los dientes, comprobando además que el sistema permite hasta doce vueltas completas de torsión antes de detenerse",
+          "Los motorreductores eléctricos engranan en el eje rápido de la multiplicadora aplicando 200 gramos de grasa en los rodamientos, permitiendo el giro continuo en un único sentido sin necesidad de deshacer el enrollado de los conductores",
+          "Las superficies deslizantes de la corona se lubrican mediante aceite hidráulico refrigerado por debajo de 50 °C, provocando el paro automático de emergencia cuando el enrollado de cables alcanza media vuelta respecto a la base"
+        ],
+        correctIndex: 0,
+        note: "Se aplican unos 200 g de grasa en la corona y 100 g en los dientes girando la máquina, y se verifica que pare y deshaga vueltas al superar 3 o 4 vueltas de enrollado."
+      },
+      {
+        id: "E6",
+        isExtra: true,
+        question: "En referencia al diseño de seguridad del sistema de frenado mecánico del tren de potencia de un aerogenerador:",
+        options: [
+          "Los sistemas de frenado se diseñan seguros al fallo mediante muelles que comprimen las zapatas contra el disco incluso si falta presión en el grupo hidráulico, manteniéndose recogidas mediante un electroimán o válvula mientras exista tensión o presión normal",
+          "Los sistemas de frenado se diseñan seguros al fallo mediante presión hidráulica continua suministrada por la bomba principal, de modo que ante una pérdida de tensión eléctrica las zapatas se liberan automáticamente para evitar el sobrecalentamiento del disco",
+          "Los sistemas de frenado actúan exclusivamente sobre el eje lento mediante muelles que se comprimen cuando aumenta la presión hidráulica, permaneciendo desactivados si cae la tensión de alimentación del electroimán",
+          "Los sistemas de frenado incorporan una válvula multiplicadora de presión antes de las pinzas del eje rápido para maximizar el par de frenado, desactivando el aerofreno de las palas para concentrar toda la energía de parada en el disco"
+        ],
+        correctIndex: 0,
+        note: "El diseño seguro al fallo usa muelles que aplican las zapatas si cae la presión hidráulica o la tensión; además actúa simultáneamente con el flap en bandera para reducir esfuerzos."
+      },
+      {
+        id: "E7",
+        isExtra: true,
+        question: "En referencia a la conexión del generador a la red eléctrica y el control de velocidad del rotor desde el punto de vista de la potencia:",
+        options: [
+          "La conexión del generador a la red se realiza cuando sus revoluciones alcanzan la velocidad de sincronismo, condición en la que no existe exceso de par y la potencia ni entra ni sale del generador",
+          "La conexión del generador a la red se realiza cuando sus revoluciones superan en un 25 % la velocidad de sincronismo, condición en la que el exceso de par garantiza la inyección inmediata de potencia reactiva",
+          "La conexión del generador a la red se efectúa con el rotor bloqueado a velocidad nula para evitar corrientes de arranque, desconectando posteriormente el control de velocidad del rotor una vez acoplado",
+          "Cuando el generador se desconecta eléctricamente de la red debe anularse cualquier sistema de control de velocidad del rotor para permitir que la turbina gire libremente por encima de la velocidad nominal"
+        ],
+        correctIndex: 0,
+        note: "El acoplamiento se efectúa a velocidad de sincronismo (sin exceso de par ni flujo neto de potencia), y si se desconecta eléctricamente el generador debe usarse control de velocidad del rotor."
+      },
+      {
+        id: "E8",
+        isExtra: true,
+        question: "En referencia a la arquitectura interna y el funcionamiento cíclico de un autómata programable (PLC) en un aerogenerador:",
+        options: [
+          "La fuente de alimentación interna del PLC funciona normalmente a 24 V y la CPU interroga cíclicamente los módulos siempre en el mismo orden, comenzando por el más cercano hasta el más lejano para detectar cambios y activar salidas según el programa",
+          "La fuente de alimentación interna del PLC funciona normalmente a 230 V en corriente alterna y la CPU interroga los módulos de forma aleatoria, comenzando por el más lejano hasta el más cercano únicamente cuando recibe una interrupción externa",
+          "La CPU controla directamente las salidas de potencia de los actuadores hidráulicos sin etapas intermedias, leyendo los canales internos en orden inverso cada vez que se produce un cambio de tensión en la red",
+          "La fuente de alimentación interna del PLC funciona a 48 V en corriente continua y la CPU solo explora los módulos analógicos tras recibir confirmación manual desde el computador central MTU"
+        ],
+        correctIndex: 0,
+        note: "El PLC se alimenta internamente a 24 V y la CPU lee cíclicamente los módulos en el mismo orden, desde el más cercano hasta el más lejano."
+      },
+      {
+        id: "E9",
+        isExtra: true,
+        question: "En referencia a los módulos especializados de un PLC encargados del contaje de pulsos y de la adaptación de señales variables de intensidad:",
+        options: [
+          "La tarjeta contadora actúa como módulo transductor de pulsos a tensión para controlar elementos que se comunican por pulsos por unidad de tiempo, mientras que los multiplexores reciben señales variables de intensidad y las traducen a tensión variable para que la CPU pueda leerlas",
+          "Los multiplexores cuentan los pulsos digitales procedentes del freno del generador y los envían directamente al actuador hidráulico, mientras que la tarjeta contadora convierte señales de tensión constante en corriente alterna trifásica",
+          "La tarjeta contadora transforma señales variables de tensión en corriente continua para alimentar los relés de estado sólido, mientras que los multiplexores se emplean exclusivamente para aislar galvánicamente la veleta meteorológica",
+          "Tanto la tarjeta contadora como los multiplexores son módulos de salidas digitales compuestos por relés electromecánicos alimentados a 230 V que gobiernan directamente el motor de orientación"
+        ],
+        correctIndex: 0,
+        note: "La tarjeta contadora convierte pulsos por unidad de tiempo en tensión legible por la CPU; los multiplexores traducen señales variables de intensidad a tensión variable."
+      },
+      {
+        id: "E10",
+        isExtra: true,
+        question: "En referencia a la distinción entre procesos independientes (automáticos) y procesos voluntarios (confirmados) gestionados por un autómata programable:",
+        options: [
+          "En los procesos voluntarios o confirmados el sistema ordena una acción y espera la confirmación de que el equipo se ha conectado efectivamente, reduciendo el nivel de trabajo de la máquina si la anomalía persiste, como ocurre al refrigerar un transformador cuya temperatura aumenta",
+          "En los procesos voluntarios o confirmados el autómata ejecuta la orden sobre el actuador sin esperar señal de retorno ni confirmación de estado, deteniendo inmediatamente la turbina de forma irreversible ante cualquier variación térmica",
+          "En los procesos independientes o automáticos es imprescindible la confirmación manual del operador desde la base de la torre antes de que la CPU active la bomba de engrase o el circuito de refrigeración",
+          "En los procesos voluntarios o confirmados se supervisan únicamente variables no críticas sin retroalimentación de estado, mientras que en los independientes se exige confirmación doble mediante sensores comparadores"
+        ],
+        correctIndex: 0,
+        note: "Los procesos independientes actúan automáticamente dentro de parámetros seguros; los voluntarios o confirmados esperan confirmación de ejecución y, si el problema persiste, reducen el régimen de trabajo."
+      },
+      {
+        id: "E11",
+        isExtra: true,
+        question: "En referencia a las acciones de control Proporcional (P) e Integral (I) dentro de un regulador PID:",
+        options: [
+          "La acción proporcional genera una salida proporcional al error actual y necesita que exista error para producir una acción distinta de cero, mientras que la acción integral genera una salida proporcional al error acumulado, constituyendo un modo de control lento que reduce el error de seguimiento a cero",
+          "La acción proporcional genera una salida proporcional al error acumulado eliminando por sí sola el error estacionario sin necesidad de desviación, mientras que la acción integral responde exclusivamente a la velocidad de cambio del error con carácter de previsión",
+          "La acción integral es un modo de control instantáneo que amplifica el ruido de alta frecuencia y provoca saturación en el actuador, mientras que la acción proporcional únicamente actúa cuando la señal de error es exactamente nula",
+          "En un controlador proporcional-integral (PI), ante un error pequeño positivo la señal de control resulta siempre decreciente, mientras que ante un error negativo la acción de control crece indefinidamente"
+        ],
+        correctIndex: 0,
+        note: "P es proporcional al error actual; I es proporcional al error acumulado (lenta, pero reduce el error de seguimiento a cero; en PI, un error positivo pequeño da acción creciente)."
+      },
+      {
+        id: "E12",
+        isExtra: true,
+        question: "En referencia a la configuración eléctrica habitual de los módulos de entradas y salidas digitales en un sistema de control por PLC:",
+        options: [
+          "Los módulos de salidas digitales están formados por pequeños relés de estado sólido activados por la CPU y alimentados normalmente con un positivo de 24 V externos, mientras que los módulos de entradas digitales suelen alimentarse con un negativo común conectado a los relés o divisores de tensión de entrada",
+          "Los módulos de salidas digitales están formados por divisores de tensión alimentados con un negativo común desde los sensores de campo, mientras que los módulos de entradas digitales incorporan relés de estado sólido alimentados a 400 V en corriente alterna",
+          "Tanto los módulos de entradas como los de salidas digitales se conectan en serie con el transformador de tensión de la subestación, utilizando corriente alterna de 50 Hz para evitar la caída de tensión en los contactos de los presostatos",
+          "Los módulos de entradas digitales generan una tensión analógica proporcional al error acumulado del sistema, mientras que los módulos de salidas digitales traducen trenes de pulsos de frecuencia variable hacia la CPU"
+        ],
+        correctIndex: 0,
+        note: "Las salidas digitales usan relés de estado sólido alimentados con +24 V; las entradas digitales se alimentan habitualmente con un negativo común."
+      },
+      {
+        id: "E13",
+        isExtra: true,
+        question: "En referencia al funcionamiento de los módulos de entradas analógicas de un PLC:",
+        options: [
+          "Disponen en sus entradas de un analizador de tensiones que traduce la señal analógica para la CPU, convirtiéndola habitualmente en una señal de onda cuadrada variable en frecuencia para que la CPU lea los pulsos por unidad de tiempo",
+          "Disponen de pequeños relés de estado sólido que conmutan cargas de potencia en corriente alterna directamente desde el bus de campo sin necesidad de conversión de señal",
+          "Reciben una orden digital procedente de la CPU y la traducen en una tensión continua fija de 1000 V para comprobar la resistencia de aislamiento del generador",
+          "Funcionan exclusivamente mediante contactos secos normalmente cerrados alimentados con un negativo común, ignorando cualquier variación intermedia de presión o temperatura"
+        ],
+        correctIndex: 0,
+        note: "Los módulos de entradas analógicas analizan la tensión de entrada y suelen convertirla en una onda cuadrada de frecuencia variable que la CPU lee como pulsos por unidad de tiempo."
+      },
+      {
+        id: "E14",
+        isExtra: true,
+        question: "En referencia a las funciones desempeñadas por los circuitos hidráulicos en los aerogeneradores:",
+        options: [
+          "El grupo hidráulico actúa el cambio de paso mediante un canal dual de la junta rotativa, controla el flap de las máquinas de paso fijo mediante un cilindro hidráulico de doble efecto, y gobierna tanto el freno del eje de alta velocidad como las mordazas del freno de posicionamiento de la góndola (Yaw)",
+          "El grupo hidráulico sustituye completamente al generador eléctrico en la producción de energía, actuando exclusivamente el freno del eje lento mediante circuitos neumáticos precargados con oxígeno a alta presión",
+          "El grupo hidráulico alimenta el freno del eje de alta velocidad a través de una válvula multiplicadora de presión para maximizar el choque térmico en el disco, mientras que el freno Yaw se acciona únicamente mediante contrapesos mecánicos",
+          "En las máquinas de paso fijo el cilindro hidráulico de doble efecto mantiene el flap constantemente desplegado mediante presión positiva, disparándolo únicamente cuando la bomba hidráulica alcanza su presión máxima"
+        ],
+        correctIndex: 0,
+        note: "El grupo hidráulico acciona el pitch (canal dual de junta rotativa), el flap (cilindro de doble efecto que dispara al quedarse sin presión), el freno de eje rápido y el freno Yaw."
+      },
+      {
+        id: "E15",
+        isExtra: true,
+        question: "En referencia a la alimentación hidráulica del freno del eje de alta velocidad frente al freno de posicionamiento de la góndola (Yaw) y la refrigeración del grupo hidráulico:",
+        options: [
+          "El freno del eje de alta velocidad se alimenta a través de una válvula reductora de presión para evitar un par de frenado excesivo que dañe térmicamente disco y pastillas, el freno Yaw recibe toda la presión mediante una electroválvula, y el aceite suele refrigerarse con un intercambiador cuando supera los 50 °C",
+          "El freno del eje de alta velocidad recibe toda la presión directa de la bomba sin válvula reductora para bloquear instantáneamente el rotor, mientras que el freno Yaw incorpora una válvula reductora y el aceite se refrigera únicamente cuando supera los 120 °C",
+          "Ambos sistemas de frenado se alimentan en serie desde un acumulador neumático de nitrógeno sin intervención de válvulas, activándose el intercambiador de calor cuando la temperatura del aceite desciende por debajo de 50 °C",
+          "El freno Yaw se alimenta a través de una válvula reductora de presión para permitir el deslizamiento continuo de la góndola frente al viento, mientras que el intercambiador refrigera el aceite del multiplicador mediante aire comprimido a 6 kg/cm²"
+        ],
+        correctIndex: 0,
+        note: "Freno de alta velocidad con válvula reductora de presión (evita daño térmico); freno Yaw con electroválvula a plena presión; intercambiador refrigera el aceite al superar 50 °C."
+      },
+      {
+        id: "E16",
+        isExtra: true,
+        question: "En referencia a las operaciones del álgebra de bloques empleadas para simplificar un diagrama de bloques hasta obtener un bloque único:",
+        options: [
+          "Los diagramas de bloques pueden simplificarse hasta un bloque único cuya función de transferencia equivalga al sistema completo mediante cuatro operaciones: bloques en serie, bloques en paralelo, bucle de realimentación y transposición de nudos y derivaciones",
+          "Los diagramas de bloques pueden simplificarse únicamente mediante tres operaciones: bloques en serie, inversión de fase y cancelación de comparadores, sin que sea posible transponer nudos ni derivaciones",
+          "Cada bloque de control se caracteriza por poseer múltiples entradas independientes y una función de transferencia variable con la tensión de red, simplificándose exclusivamente mediante bloques en paralelo",
+          "En un diagrama de bloques, la derivación combina varias entradas para obtener una única salida, mientras que el nudo o comparador divide el flujo de información en dos o más caminos paralelos"
+        ],
+        correctIndex: 0,
+        note: "Las 4 operaciones de simplificación son: bloques en serie, bloques en paralelo, bucle de realimentación y transposición de nudos y derivaciones."
+      },
+      {
+        id: "E17",
+        isExtra: true,
+        question: "En referencia al sistema de vigilancia de sobrevelocidad OGS (Overspeed Guard System) representado en el esquema de bloques del aerogenerador:",
+        options: [
+          "El módulo de control OGS recibe señales de pulsos de dos captadores inductivos situados en el eje de baja velocidad y alimentación digital desde el PLC, enviando como salidas una señal de realimentación de estado al PLC y una señal de disparo al circuito de emergencia que actúa sobre el sistema pitch y el freno mecánico",
+          "El módulo de control OGS recibe señales analógicas de un único captador capacitivo situado en el eje de alta velocidad y alimentación desde la subestación, enviando una orden directa al servomotor de orientación sin intervenir en el circuito de emergencia",
+          "El módulo de control OGS utiliza cuatro entradas procedentes del anemómetro y una única salida hacia la MTU del SCADA, desactivando el freno mecánico cuando detecta sobrevelocidad en el eje de baja velocidad",
+          "El módulo de control OGS se alimenta exclusivamente de la dinamo tacométrica de la veleta y actúa únicamente sobre el freno de posicionamiento Yaw, dejando el sistema pitch en paso negativo para frenar el rotor"
+        ],
+        correctIndex: 0,
+        note: "El OGS lee los captadores inductivos 1 y 2 en el eje de baja velocidad, recibe alimentación digital del PLC y tiene dos salidas: realimentación al PLC y disparo al circuito de emergencia (Pitch en bandera y freno mecánico)."
+      },
+      {
+        id: "E18",
+        isExtra: true,
+        question: "En referencia a la toma de datos eléctricos en la subestación del parque eólico sin interrumpir su funcionamiento:",
+        options: [
+          "Se utilizan pinzas amperimétricas para medir la intensidad sin interrumpir el servicio y transformadores de tensión adicionales para adaptar las señales al rango de tensión admitido por la tarjeta de adquisición de datos",
+          "Se desconecta previamente el transformador principal de la subestación para intercalar amperímetros en serie con las barras de alta tensión y voltímetros en serie con la tarjeta de adquisición",
+          "Se emplean megóhmetros conectados en paralelo con los transformadores de intensidad de la subestación para convertir las corrientes de falta en señales digitales normalizadas de 24 V",
+          "Se sustituyen los transformadores de medida de la subestación por telurómetros con picas de referencia para evitar la saturación magnética de la tarjeta de adquisición"
+        ],
+        correctIndex: 0,
+        note: "Para no interrumpir el funcionamiento del parque se usan pinzas amperimétricas para intensidad y transformadores de tensión adicionales para adaptar la señal a la tarjeta de adquisición."
+      },
+      {
+        id: "E19",
+        isExtra: true,
+        question: "En referencia a los niveles de comunicación dentro de un sistema SCADA de un parque eólico:",
+        options: [
+          "El primer nivel comprende las comunicaciones del MTU con los sistemas de gestión de la empresa, el segundo nivel las comunicaciones del MTU con las RTU mediante redes telefónicas o fibra óptica, y el tercer nivel la comunicación entre las RTU y los sensores y actuadores mediante señales de campo analógicas o digitales",
+          "El primer nivel comprende la comunicación directa entre los sensores de campo y los sistemas de gestión de la empresa mediante fibra óptica, el segundo nivel enlaza las RTU entre sí por radiofrecuencia, y el tercer nivel conecta la MTU con los transformadores de potencia",
+          "El primer nivel corresponde a las señales analógicas de campo entre sensores y actuadores, el segundo nivel enlaza la MTU con los sistemas corporativos, y el tercer nivel conecta exclusivamente las estaciones meteorológicas con la red eléctrica",
+          "Todos los sensores y actuadores de cada aerogenerador se comunican directamente con el computador central MTU en un único nivel mediante señales de corriente alterna de alta tensión"
+        ],
+        correctIndex: 0,
+        note: "1er nivel: MTU con gestión de empresa; 2º nivel: MTU con RTU (teléfono/fibra óptica); 3er nivel: RTU con sensores y actuadores (señales de campo analógicas/digitales)."
+      },
+      {
+        id: "E20",
+        isExtra: true,
+        question: "En referencia a las precauciones de seguridad previas para trabajar en el cable de media tensión (MT), en el transformador MT/BT o en la acometida del armario de la góndola:",
+        options: [
+          "Se debe poner a tierra la celda de media tensión a través de su propio seccionador de puesta a tierra, además de conocer la localización de los pulsadores y setas de emergencia y disparo tanto en la góndola como en la base de la torre",
+          "Se debe mantener energizada la celda de media tensión con el seccionador de puesta a tierra abierto para verificar la secuencia de fases mientras se manipula el cable de MT en el interior de la góndola",
+          "Se debe bloquear el rotor dejando las palas en paso de 0° con todos los tornillos de bloqueo retirados, evitando poner a tierra la celda MT para no provocar corrientes de retorno en el transformador MT/BT",
+          "En baja tensión está terminantemente prohibido utilizar circuitos de mando a tensión reducida de seguridad, debiendo realizarse todas las comprobaciones de acometida sin equipos de protección individual"
+        ],
+        correctIndex: 0,
+        note: "Para trabajar en cable MT, transformador MT/BT o acometida del armario de góndola hay que poner a tierra la celda MT con su seccionador de puesta a tierra y localizar las setas de emergencia."
+      }
+    ];
+
+    // =========================================================================
+    // 3. UTILIDADES DE ALEATORIZACIÓN (FISHER-YATES) Y PREPARACIÓN DE PREGUNTAS
+    // =========================================================================
+    const OPTION_LETTERS = ["a", "b", "c", "d"];
+    const TOTAL_SECONDS = 60 * 60; // 1 hora = 3600 segundos
+    const EXAM_SIZE = 40;
+
+    function fisherYatesShuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQuestionInstance(rawQuestion, shuffleOptions) {
+      const indexedOptions = rawQuestion.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === rawQuestion.correctIndex
+      }));
+
+      const orderedOptions = shuffleOptions
+        ? fisherYatesShuffle(indexedOptions)
+        : indexedOptions;
+
+      const correctIndex = orderedOptions.findIndex((opt) => opt.isCorrect);
+
+      return {
+        id: rawQuestion.id,
+        isExtra: rawQuestion.isExtra,
+        question: rawQuestion.question,
+        options: orderedOptions.map((opt) => opt.text),
+        correctIndex,
+        note: rawQuestion.note
+      };
+    }
+
+    // =========================================================================
+    // 4. ESTADO DE LA APLICACIÓN Y DETECCIÓN DE SAFE EXAM BROWSER (SEB)
+    // =========================================================================
+    const isRunningInsideSEB =
+      /SEB/i.test(navigator.userAgent || "") ||
+      typeof window.SafeExamBrowser !== "undefined";
+
+    const state = {
+      activeQuestions: [],
+      currentIndex: 0,
+      answers: [],
+      marked: [],
+      filter: "all",
+      reviewFilter: "all",
+      remainingSeconds: TOTAL_SECONDS,
+      isPaused: false,
+      isFinished: false,
+      timerId: null,
+      attemptNumber: 1,
+      isShuffledMode: false,
+      substitutedCount: 0,
+      lastExtraPoolIds: [],
+      strictLockActive: isRunningInsideSEB,
+      focusLossCount: 0
+    };
+
+    const els = {
+      modeIndicator: document.getElementById("mode-indicator"),
+      attemptIndicator: document.getElementById("attempt-indicator"),
+      sebEnvBadge: document.getElementById("seb-env-badge"),
+      btnOpenSebModal: document.getElementById("btn-open-seb-modal"),
+      sebModal: document.getElementById("seb-modal"),
+      btnCloseSebModal: document.getElementById("btn-close-seb-modal"),
+      sebModalStatus: document.getElementById("seb-modal-status"),
+      sebStartUrl: document.getElementById("seb-start-url"),
+      sebQuitUrl: document.getElementById("seb-quit-url"),
+      sebViewMode: document.getElementById("seb-view-mode"),
+      btnDownloadSebConfig: document.getElementById("btn-download-seb-config"),
+      btnDownloadStandaloneHtml: document.getElementById("btn-download-standalone-html"),
+      btnToggleStrictKiosk: document.getElementById("btn-toggle-strict-kiosk"),
+      btnSebQuitLink: document.getElementById("btn-seb-quit-link"),
+      replaceCountSelect: document.getElementById("replace-count-select"),
+      btnGenerateMore: document.getElementById("btn-generate-more"),
+      btnRestoreOriginal: document.getElementById("btn-restore-original"),
+      quizView: document.getElementById("quiz-view"),
+      resultsView: document.getElementById("results-view"),
+      timerDisplay: document.getElementById("timer-display"),
+      timerBox: document.getElementById("timer-box"),
+      btnPause: document.getElementById("btn-pause"),
+      btnFinishTop: document.getElementById("btn-finish-top"),
+      btnFinishBottom: document.getElementById("btn-finish-bottom"),
+      btnRetryShuffled: document.getElementById("btn-retry-shuffled"),
+      btnGenerateMoreResults: document.getElementById("btn-generate-more-results"),
+      btnRestoreOriginalResults: document.getElementById("btn-restore-original-results"),
+      questionBadge: document.getElementById("question-badge"),
+      questionSourceTag: document.getElementById("question-source-tag"),
+      questionAnsweredTag: document.getElementById("question-answered-tag"),
+      btnMarkReview: document.getElementById("btn-mark-review"),
+      markReviewLabel: document.getElementById("mark-review-label"),
+      questionText: document.getElementById("question-text"),
+      optionsContainer: document.getElementById("options-container"),
+      btnClearOption: document.getElementById("btn-clear-option"),
+      btnPrev: document.getElementById("btn-prev"),
+      btnNext: document.getElementById("btn-next"),
+      progressCounter: document.getElementById("progress-counter"),
+      progressBar: document.getElementById("progress-bar"),
+      countAll: document.getElementById("count-all"),
+      countUnanswered: document.getElementById("count-unanswered"),
+      countMarked: document.getElementById("count-marked"),
+      filterEmptyMsg: document.getElementById("filter-empty-msg"),
+      questionGrid: document.getElementById("question-grid"),
+      statusBanner: document.getElementById("status-banner"),
+      statusBannerInner: document.getElementById("status-banner-inner"),
+      statusBannerText: document.getElementById("status-banner-text"),
+      btnCloseBanner: document.getElementById("btn-close-banner"),
+      resultStatusBadge: document.getElementById("result-status-badge"),
+      resultPassBadge: document.getElementById("result-pass-badge"),
+      resultTimeInfo: document.getElementById("result-time-info"),
+      resPercentage: document.getElementById("res-percentage"),
+      resGrade10: document.getElementById("res-grade-10"),
+      resGradeNote: document.getElementById("res-grade-note"),
+      resCorrect: document.getElementById("res-correct"),
+      resWrongBlank: document.getElementById("res-wrong-blank"),
+      reviewList: document.getElementById("review-list")
+    };
+
+    // =========================================================================
+    // 5. INTEGRACIÓN SAFE EXAM BROWSER (.seb GENERATOR + MODO BLOQUEO)
+    // =========================================================================
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    // Genera un archivo de configuración estándar Apple Plist XML (.seb) compatible con
+    // Safe Exam Browser para Windows, macOS e iOS.
+    function generateSebConfigXml({ startURL, quitURL, browserViewMode }) {
+      const safeStartUrl = escapeXml(startURL || "https://ejemplo.com/examen-tema2.html");
+      const safeQuitUrl = escapeXml(quitURL || "https://seb-quit.local/exit");
+      const viewModeInt = parseInt(browserViewMode, 10) === 0 ? 0 : 1;
+
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>originatorVersion</key>
+  <string>SEB_Win_3.7.0</string>
+  <key>startURL</key>
+  <string>${safeStartUrl}</string>
+  <key>quitURL</key>
+  <string>${safeQuitUrl}</string>
+  <key>quitURLConfirm</key>
+  <false/>
+  <key>allowQuit</key>
+  <true/>
+  <key>ignoreExitKeys</key>
+  <false/>
+  <key>browserViewMode</key>
+  <integer>${viewModeInt}</integer>
+  <key>mainBrowserWindowWidth</key>
+  <string>100%</string>
+  <key>mainBrowserWindowHeight</key>
+  <string>100%</string>
+  <key>mainBrowserWindowPositioning</key>
+  <integer>1</integer>
+  <key>enableBrowserWindowToolbar</key>
+  <false/>
+  <key>hideBrowserWindowToolbar</key>
+  <true/>
+  <key>showTaskBar</key>
+  <true/>
+  <key>showReloadButton</key>
+  <false/>
+  <key>showTime</key>
+  <true/>
+  <key>showInputLanguage</key>
+  <true/>
+  <key>allowBrowsingBackForward</key>
+  <false/>
+  <key>newBrowserWindowByLinkPolicy</key>
+  <integer>0</integer>
+  <key>newBrowserWindowByScriptPolicy</key>
+  <integer>0</integer>
+  <key>allowNavigation</key>
+  <false/>
+  <key>allowSwitchToApplications</key>
+  <false/>
+  <key>allowVirtualMachine</key>
+  <true/>
+  <key>enableRightMouse</key>
+  <false/>
+  <key>enablePrintScreen</key>
+  <false/>
+  <key>enableAltEsc</key>
+  <false/>
+  <key>enableAltTab</key>
+  <false/>
+  <key>enableCtrlEsc</key>
+  <false/>
+  <key>enableEsc</key>
+  <false/>
+  <key>enableF1</key>
+  <false/>
+  <key>enableF2</key>
+  <false/>
+  <key>enableF3</key>
+  <false/>
+  <key>enableF4</key>
+  <false/>
+  <key>enableF5</key>
+  <false/>
+  <key>enableF11</key>
+  <false/>
+  <key>enableF12</key>
+  <false/>
+  <key>URLFilterEnable</key>
+  <false/>
+  <key>sendBrowserExamKey</key>
+  <true/>
+  <key>examSessionClearCookiesOnStart</key>
+  <true/>
+</dict>
+</plist>`;
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function updateSebStatusUI() {
+      const currentHref = window.location.href.split("#")[0];
+      const defaultStart = currentHref.startsWith("about:")
+        ? "file:///C:/Examenes/examen_tema2.html"
+        : currentHref;
+      const defaultQuit = "https://seb-quit.local/exit";
+
+      if (!els.sebStartUrl.value) {
+        els.sebStartUrl.value = defaultStart;
+      }
+      if (!els.sebQuitUrl.value) {
+        els.sebQuitUrl.value = defaultQuit;
+      }
+      els.btnSebQuitLink.href = els.sebQuitUrl.value || defaultQuit;
+
+      if (isRunningInsideSEB) {
+        els.sebEnvBadge.textContent = "Safe Exam Browser ACTIVO";
+        els.sebEnvBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+        els.sebModalStatus.className = "rounded-xl p-3.5 border bg-emerald-50 border-emerald-200 text-xs sm:text-sm text-emerald-950 leading-relaxed";
+        els.sebModalStatus.textContent = "Entorno verificado: este cuestionario se está ejecutando dentro de Safe Exam Browser (SEB). El bloqueo de navegación, teclas de sistema y control de foco están activos.";
+        els.btnSebQuitLink.classList.remove("hidden");
+        // En SEB real deshabilitamos pausa manual si se desea examen estricto
+        els.btnPause.classList.add("hidden");
+      } else if (state.strictLockActive) {
+        els.sebEnvBadge.textContent = "Modo vigilancia activo";
+        els.sebEnvBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300";
+        els.sebModalStatus.className = "rounded-xl p-3.5 border bg-amber-50 border-amber-200 text-xs sm:text-sm text-amber-950 leading-relaxed";
+        els.sebModalStatus.textContent = "Modo vigilancia activo en el navegador (pantalla completa, bloqueo de clic derecho, copiar/pegar y registro de salida de ventana). Para bloqueo a nivel de sistema operativo, descarga Examen_Tema2.seb y ábrelo con Safe Exam Browser.";
+        els.btnToggleStrictKiosk.textContent = "Desactivar modo vigilancia";
+      } else {
+        els.sebEnvBadge.textContent = "Compatible con SEB";
+        els.sebEnvBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200";
+        els.sebModalStatus.className = "rounded-xl p-3.5 border bg-slate-50 border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed";
+        els.sebModalStatus.textContent = "Actualmente estás en un navegador estándar. Descarga el archivo de configuración Examen_Tema2.seb para iniciar el examen directamente dentro de Safe Exam Browser, o activa el modo vigilancia en pantalla completa.";
+        els.btnToggleStrictKiosk.textContent = "Activar modo vigilancia en navegador";
+      }
+
+      document.body.classList.toggle("seb-locked", state.strictLockActive);
+    }
+
+    function toggleStrictLockMode() {
+      state.strictLockActive = !state.strictLockActive;
+      if (state.strictLockActive && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!state.strictLockActive && document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      updateSebStatusUI();
+      if (state.strictLockActive) {
+        showBanner("Modo vigilancia SEB activado: clic derecho, copiar/pegar y cambio de pestaña supervisados.", "info");
+      } else {
+        hideBanner();
+      }
+    }
+
+    // =========================================================================
+    // 6. GESTIÓN DE SESIONES DE EXAMEN (BASE, ALEATORIA Y RENOVADA CON EXTRAS)
+    // =========================================================================
+    function initOriginalSession(resetAttempt = false) {
+      stopTimer();
+      if (resetAttempt) {
+        state.attemptNumber = 1;
+      }
+      state.isShuffledMode = false;
+      state.substitutedCount = 0;
+      state.lastExtraPoolIds = [];
+      state.activeQuestions = BASE_QUESTIONS.map((q) => buildQuestionInstance(q, false));
+      resetSessionUIState();
+      updateHeaderMetadata();
+      startTimer();
+    }
+
+    function startShuffledAttempt() {
+      stopTimer();
+      state.attemptNumber += 1;
+      state.isShuffledMode = true;
+
+      const allSourceMap = new Map();
+      BASE_QUESTIONS.forEach((q) => allSourceMap.set(q.id, q));
+      extraQuestions.forEach((q) => allSourceMap.set(q.id, q));
+
+      const currentSources = state.activeQuestions.map((q) => allSourceMap.get(q.id));
+      const shuffledSources = fisherYatesShuffle(currentSources);
+      state.activeQuestions = shuffledSources.map((q) => buildQuestionInstance(q, true));
+
+      resetSessionUIState();
+      updateHeaderMetadata();
+      showBanner(
+        `Nuevo intento #${state.attemptNumber}: Se ha aleatorizado el orden de las ${EXAM_SIZE} preguntas y de todas sus opciones a), b), c), d).`,
+        "info"
+      );
+      startTimer();
+    }
+
+    function generateRenewedExam() {
+      stopTimer();
+      const replaceCount = Math.min(
+        parseInt(els.replaceCountSelect.value, 10) || 20,
+        extraQuestions.length
+      );
+
+      const notUsedLastTime = extraQuestions.filter((q) => !state.lastExtraPoolIds.includes(q.id));
+      const usedLastTime = extraQuestions.filter((q) => state.lastExtraPoolIds.includes(q.id));
+
+      const prioritizedPool = [
+        ...fisherYatesShuffle(notUsedLastTime),
+        ...fisherYatesShuffle(usedLastTime)
+      ];
+      const chosenExtras = prioritizedPool.slice(0, replaceCount);
+      state.lastExtraPoolIds = chosenExtras.map((q) => q.id);
+
+      const keepBaseCount = EXAM_SIZE - replaceCount;
+      const chosenBase = fisherYatesShuffle(BASE_QUESTIONS).slice(0, keepBaseCount);
+
+      const combined = fisherYatesShuffle([...chosenBase, ...chosenExtras]);
+      state.activeQuestions = combined.map((q) => buildQuestionInstance(q, true));
+
+      state.attemptNumber += 1;
+      state.isShuffledMode = true;
+      state.substitutedCount = replaceCount;
+
+      resetSessionUIState();
+      updateHeaderMetadata();
+      showBanner(
+        `Test renovado: se han sustituido ${replaceCount} preguntas por nuevas preguntas técnicas del PDF Tema 2 (${keepBaseCount} originales + ${replaceCount} nuevas) y se ha aleatorizado el orden de preguntas y respuestas.`,
+        "info"
+      );
+      startTimer();
+    }
+
+    function resetSessionUIState() {
+      state.currentIndex = 0;
+      state.answers = Array(state.activeQuestions.length).fill(null);
+      state.marked = Array(state.activeQuestions.length).fill(false);
+      state.filter = "all";
+      state.reviewFilter = "all";
+      state.remainingSeconds = TOTAL_SECONDS;
+      state.isPaused = false;
+      state.isFinished = false;
+      state.focusLossCount = 0;
+
+      els.btnPause.textContent = "Pausar";
+      els.btnPause.disabled = false;
+      els.btnFinishTop.disabled = false;
+
+      els.resultsView.classList.add("hidden");
+      els.quizView.classList.remove("hidden");
+
+      updateTimerUI();
+      renderQuestion();
+      renderSidebar();
+    }
+
+    function updateHeaderMetadata() {
+      els.attemptIndicator.textContent = `Intento #${state.attemptNumber}`;
+      if (state.substitutedCount > 0) {
+        const origCount = EXAM_SIZE - state.substitutedCount;
+        els.modeIndicator.textContent = `Modo: ${origCount} originales + ${state.substitutedCount} nuevas PDF (orden aleatorio)`;
+      } else if (state.isShuffledMode) {
+        els.modeIndicator.textContent = "Modo: 40 preguntas originales (orden aleatorio)";
+      } else {
+        els.modeIndicator.textContent = "Modo: 40 preguntas originales (orden base)";
+      }
+    }
+
+    // =========================================================================
+    // 7. TEMPORIZADOR Y NOTIFICACIONES
+    // =========================================================================
+    function showBanner(message, type = "info") {
+      const styles = {
+        info: "bg-sky-50 text-sky-900 border-sky-200",
+        warning: "bg-amber-50 text-amber-950 border-amber-300",
+        danger: "bg-rose-50 text-rose-950 border-rose-300"
+      };
+      els.statusBannerInner.className = `rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 border ${styles[type] || styles.info}`;
+      els.statusBannerText.textContent = message;
+      els.statusBanner.classList.remove("hidden");
+    }
+
+    function hideBanner() {
+      els.statusBanner.classList.add("hidden");
+    }
+
+    function formatTime(secs) {
+      const safe = Math.max(0, Math.floor(secs));
+      const mins = Math.floor(safe / 60);
+      const rem = safe % 60;
+      return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      els.timerDisplay.textContent = formatTime(state.remainingSeconds);
+
+      els.timerBox.classList.remove(
+        "bg-slate-100", "text-slate-800", "border-slate-200",
+        "bg-amber-100", "text-amber-900", "border-amber-300",
+        "bg-rose-100", "text-rose-900", "border-rose-300"
+      );
+
+      if (state.remainingSeconds <= 300) {
+        els.timerBox.classList.add("bg-rose-100", "text-rose-900", "border-rose-300");
+      } else if (state.remainingSeconds <= 900) {
+        els.timerBox.classList.add("bg-amber-100", "text-amber-900", "border-amber-300");
+      } else {
+        els.timerBox.classList.add("bg-slate-100", "text-slate-800", "border-slate-200");
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (state.isFinished || state.isPaused) return;
+
+      state.timerId = window.setInterval(() => {
+        if (state.isPaused || state.isFinished) return;
+        state.remainingSeconds -= 1;
+        updateTimerUI();
+
+        if (state.remainingSeconds === 300) {
+          showBanner("Aviso de tiempo: quedan 5 minutos para que finalice el examen.", "warning");
+        }
+
+        if (state.remainingSeconds <= 0) {
+          state.remainingSeconds = 0;
+          updateTimerUI();
+          finishTest(true);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerId !== null) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function togglePause() {
+      if (state.isFinished || isRunningInsideSEB) return;
+      state.isPaused = !state.isPaused;
+      els.btnPause.textContent = state.isPaused ? "Reanudar" : "Pausar";
+      if (state.isPaused) {
+        stopTimer();
+        showBanner("Temporizador pausado. Pulsa 'Reanudar' para continuar con el examen.", "info");
+      } else {
+        hideBanner();
+        startTimer();
+      }
+    }
+
+    // =========================================================================
+    // 8. RENDERIZADO DE PREGUNTA ACTUAL Y PANEL LATERAL
+    // =========================================================================
+    function renderQuestion() {
+      const total = state.activeQuestions.length;
+      const q = state.activeQuestions[state.currentIndex];
+      const selectedIdx = state.answers[state.currentIndex];
+      const isMarked = state.marked[state.currentIndex];
+
+      els.questionBadge.textContent = `Pregunta ${state.currentIndex + 1} de ${total}`;
+      els.questionAnsweredTag.classList.toggle("hidden", selectedIdx === null);
+
+      if (q.isExtra) {
+        els.questionSourceTag.textContent = "Ampliación PDF Tema 2";
+        els.questionSourceTag.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+      } else {
+        els.questionSourceTag.textContent = "Original";
+        els.questionSourceTag.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200";
+      }
+
+      if (isMarked) {
+        els.btnMarkReview.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-amber-100 text-amber-900 border-amber-300";
+        els.markReviewLabel.textContent = "Marcada para revisión";
+      } else {
+        els.btnMarkReview.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50 hover:text-amber-800 hover:border-amber-200";
+        els.markReviewLabel.textContent = "Marcar para revisión";
+      }
+
+      els.questionText.textContent = q.question;
+
+      els.optionsContainer.innerHTML = "";
+      q.options.forEach((optionText, optIdx) => {
+        const letter = OPTION_LETTERS[optIdx];
+        const isSelected = selectedIdx === optIdx;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", String(isSelected));
+        btn.className = isSelected
+          ? "w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-sky-600 bg-sky-50/90 text-slate-900 font-medium shadow-xs transition cursor-pointer flex items-start gap-3"
+          : "w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-200 hover:border-sky-300 hover:bg-slate-50 text-slate-800 transition cursor-pointer flex items-start gap-3";
+
+        const indicator = document.createElement("span");
+        indicator.className = isSelected
+          ? "mt-0.5 w-6 h-6 rounded-full border-2 border-sky-600 bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0"
+          : "mt-0.5 w-6 h-6 rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold flex items-center justify-center shrink-0";
+        indicator.textContent = letter.toUpperCase();
+
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "text-sm sm:text-base leading-relaxed";
+        labelSpan.textContent = `${letter}) ${optionText}`;
+
+        btn.appendChild(indicator);
+        btn.appendChild(labelSpan);
+
+        btn.addEventListener("click", () => {
+          state.answers[state.currentIndex] = optIdx;
+          renderQuestion();
+          renderSidebar();
+        });
+
+        els.optionsContainer.appendChild(btn);
+      });
+
+      els.btnPrev.disabled = state.currentIndex === 0;
+      els.btnNext.disabled = state.currentIndex === total - 1;
+    }
+
+    function renderSidebar() {
+      const total = state.activeQuestions.length;
+      const answeredCount = state.answers.filter((a) => a !== null).length;
+      const markedCount = state.marked.filter(Boolean).length;
+      const unansweredCount = total - answeredCount;
+
+      els.progressCounter.textContent = `${answeredCount} / ${total} respondidas`;
+      els.progressBar.style.width = `${(answeredCount / total) * 100}%`;
+
+      els.countAll.textContent = String(total);
+      els.countUnanswered.textContent = String(unansweredCount);
+      els.countMarked.textContent = String(markedCount);
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        const f = btn.getAttribute("data-filter");
+        if (f === state.filter) {
+          btn.className = "filter-btn px-2 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition cursor-pointer";
+        } else {
+          btn.className = "filter-btn px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        }
+      });
+
+      els.questionGrid.innerHTML = "";
+      let visibleCount = 0;
+
+      state.activeQuestions.forEach((q, idx) => {
+        const isAns = state.answers[idx] !== null;
+        const isMark = state.marked[idx];
+
+        const matchesFilter =
+          state.filter === "all" ||
+          (state.filter === "unanswered" && !isAns) ||
+          (state.filter === "marked" && isMark);
+
+        if (!matchesFilter) return;
+        visibleCount += 1;
+
+        const numBtn = document.createElement("button");
+        numBtn.type = "button";
+        numBtn.textContent = String(idx + 1);
+
+        const isCurrent = idx === state.currentIndex;
+        let classes = "h-9 rounded-lg text-xs font-bold transition cursor-pointer flex items-center justify-center tabular-nums ";
+
+        if (isAns) {
+          classes += "bg-sky-600 text-white hover:bg-sky-700 ";
+        } else if (isMark) {
+          classes += "bg-amber-100 text-amber-900 border border-amber-400 hover:bg-amber-200 ";
+        } else {
+          classes += "bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 ";
+        }
+
+        if (isMark && isAns) {
+          classes += "ring-2 ring-amber-400 ring-offset-1 ";
+        }
+        if (isCurrent) {
+          classes += "ring-2 ring-slate-900 ring-offset-1 ";
+        }
+
+        numBtn.className = classes;
+        numBtn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          renderQuestion();
+          renderSidebar();
+        });
+
+        els.questionGrid.appendChild(numBtn);
+      });
+
+      els.filterEmptyMsg.classList.toggle("hidden", visibleCount > 0);
+    }
+
+    // =========================================================================
+    // 9. FINALIZACIÓN, CALIFICACIÓN (PORCENTAJE Y 1 AL 10) Y REVISIÓN
+    // =========================================================================
+    function finishTest(timedOut = false) {
+      if (state.isFinished) return;
+      state.isFinished = true;
+      stopTimer();
+
+      const elapsedSeconds = TOTAL_SECONDS - state.remainingSeconds;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let blankCount = 0;
+
+      state.activeQuestions.forEach((q, idx) => {
+        const chosenIdx = state.answers[idx];
+        if (chosenIdx === null) {
+          blankCount += 1;
+        } else if (chosenIdx === q.correctIndex) {
+          correctCount += 1;
+        } else {
+          wrongCount += 1;
+        }
+      });
+
+      const total = state.activeQuestions.length;
+      const percentage = (correctCount / total) * 100;
+      const rawGrade10 = (correctCount / total) * 10;
+      const gradeScale1To10 = Math.max(1, rawGrade10);
+      const isPassed = rawGrade10 >= 5;
+
+      els.resultStatusBadge.textContent = timedOut
+        ? "Tiempo agotado — Examen enviado automáticamente"
+        : `Examen completado (Intento #${state.attemptNumber})`;
+      els.resultStatusBadge.className = timedOut
+        ? "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300"
+        : "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200";
+
+      els.resultPassBadge.textContent = isPassed
+        ? "APROBADO (≥ 5.00 / 10)"
+        : "SUSPENSO (< 5.00 / 10)";
+      els.resultPassBadge.className = isPassed
+        ? "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300"
+        : "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300";
+
+      const incidentNote = state.focusLossCount > 0
+        ? ` · Salidas de ventana detectadas: ${state.focusLossCount}`
+        : "";
+      els.resultTimeInfo.textContent = `Tiempo empleado: ${formatTime(elapsedSeconds)} de 60:00 · Respondidas: ${correctCount + wrongCount} de ${total}${incidentNote}`;
+      els.resPercentage.textContent = `${percentage.toFixed(2)}%`;
+      els.resGrade10.textContent = `${gradeScale1To10.toFixed(2)} / 10`;
+      els.resGradeNote.textContent = rawGrade10 < 1
+        ? `Cálculo directo: ${rawGrade10.toFixed(2)} / 10 (mínimo escala 1.00 / 10)`
+        : `Cálculo: (${correctCount} / ${total}) × 10 = ${rawGrade10.toFixed(2)} / 10`;
+
+      els.resCorrect.textContent = `${correctCount} / ${total}`;
+      els.resWrongBlank.textContent = `${wrongCount} / ${blankCount}`;
+
+      els.quizView.classList.add("hidden");
+      els.resultsView.classList.remove("hidden");
+      els.btnPause.disabled = true;
+      els.btnFinishTop.disabled = true;
+      hideBanner();
+
+      renderReviewList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderReviewList() {
+      document.querySelectorAll(".rev-filter-btn").forEach((btn) => {
+        const rf = btn.getAttribute("data-review-filter");
+        if (rf === state.reviewFilter) {
+          btn.className = "rev-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white cursor-pointer";
+        } else {
+          btn.className = "rev-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
+        }
+      });
+
+      els.reviewList.innerHTML = "";
+
+      state.activeQuestions.forEach((q, idx) => {
+        const chosenIdx = state.answers[idx];
+        const isCorrect = chosenIdx === q.correctIndex;
+        const isBlank = chosenIdx === null;
+        const isWrong = !isBlank && !isCorrect;
+
+        if (state.reviewFilter === "correct" && !isCorrect) return;
+        if (state.reviewFilter === "incorrect" && !isWrong) return;
+        if (state.reviewFilter === "blank" && !isBlank) return;
+
+        const card = document.createElement("article");
+        card.className = isCorrect
+          ? "rounded-2xl border border-emerald-200 bg-emerald-50/30 p-4 sm:p-5"
+          : isBlank
+          ? "rounded-2xl border border-amber-200 bg-amber-50/30 p-4 sm:p-5"
+          : "rounded-2xl border border-rose-200 bg-rose-50/30 p-4 sm:p-5";
+
+        const topRow = document.createElement("div");
+        topRow.className = "flex flex-wrap items-center justify-between gap-2 mb-3";
+
+        const leftBadges = document.createElement("div");
+        leftBadges.className = "flex flex-wrap items-center gap-2";
+
+        const posPill = document.createElement("span");
+        posPill.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-white";
+        posPill.textContent = `#${idx + 1}`;
+
+        const statusPill = document.createElement("span");
+        if (isCorrect) {
+          statusPill.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+          statusPill.textContent = "Acierto";
+        } else if (isBlank) {
+          statusPill.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300";
+          statusPill.textContent = "En blanco";
+        } else {
+          statusPill.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300";
+          statusPill.textContent = "Fallo";
+        }
+
+        leftBadges.appendChild(posPill);
+        leftBadges.appendChild(statusPill);
+
+        const correctLetter = OPTION_LETTERS[q.correctIndex];
+        const chosenLetter = chosenIdx !== null ? OPTION_LETTERS[chosenIdx] : null;
+
+        const selectionSummary = document.createElement("div");
+        selectionSummary.className = "text-xs sm:text-sm font-medium text-slate-600";
+        selectionSummary.textContent = chosenLetter
+          ? `Opción elegida: ${chosenLetter}) · Respuesta correcta: ${correctLetter})`
+          : `Opción elegida: ninguna · Respuesta correcta: ${correctLetter})`;
+
+        topRow.appendChild(leftBadges);
+        topRow.appendChild(selectionSummary);
+
+        const qTitle = document.createElement("h4");
+        qTitle.className = "text-sm sm:text-base font-bold text-slate-900 leading-relaxed mb-3";
+        qTitle.textContent = q.question;
+
+        const optsBox = document.createElement("div");
+        optsBox.className = "space-y-1.5 mb-3";
+
+        q.options.forEach((optText, optIdx) => {
+          const letter = OPTION_LETTERS[optIdx];
+          const line = document.createElement("div");
+          let lineCls = "px-3 py-2 rounded-xl text-xs sm:text-sm leading-relaxed border ";
+
+          if (optIdx === q.correctIndex) {
+            lineCls += "bg-emerald-100/80 border-emerald-300 text-emerald-950 font-semibold";
+          } else if (optIdx === chosenIdx && chosenIdx !== q.correctIndex) {
+            lineCls += "bg-rose-100/80 border-rose-300 text-rose-950 font-medium";
+          } else {
+            lineCls += "bg-white/80 border-slate-200/80 text-slate-700";
+          }
+
+          line.className = lineCls;
+          line.textContent = `${letter}) ${optText}`;
+          optsBox.appendChild(line);
+        });
+
+        const noteBox = document.createElement("div");
+        noteBox.className = "rounded-xl bg-white border border-slate-200 p-3 text-xs sm:text-sm text-slate-800 leading-relaxed";
+        noteBox.textContent = `Respuesta correcta: ${correctLetter}) — ${q.note}`;
+
+        card.appendChild(topRow);
+        card.appendChild(qTitle);
+        card.appendChild(optsBox);
+        card.appendChild(noteBox);
+        els.reviewList.appendChild(card);
+      });
+
+      if (els.reviewList.children.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "text-sm text-slate-500 py-4";
+        empty.textContent = "No hay preguntas en este filtro de revisión.";
+        els.reviewList.appendChild(empty);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENTOS DE INTERFAZ, SEGURIDAD SEB Y ATAJOS DE TECLADO
+    // =========================================================================
+    els.btnCloseBanner.addEventListener("click", hideBanner);
+    els.btnPause.addEventListener("click", togglePause);
+    els.btnFinishTop.addEventListener("click", () => finishTest(false));
+    els.btnFinishBottom.addEventListener("click", () => finishTest(false));
+    els.btnRetryShuffled.addEventListener("click", startShuffledAttempt);
+    els.btnGenerateMore.addEventListener("click", generateRenewedExam);
+    els.btnGenerateMoreResults.addEventListener("click", generateRenewedExam);
+
+    els.btnRestoreOriginal.addEventListener("click", () => {
+      initOriginalSession(false);
+      showBanner("Se han restaurado las 40 preguntas originales literales en su orden base.", "info");
+    });
+    els.btnRestoreOriginalResults.addEventListener("click", () => {
+      initOriginalSession(false);
+      showBanner("Se han restaurado las 40 preguntas originales literales en su orden base.", "info");
+    });
+
+    // Modal Safe Exam Browser
+    els.btnOpenSebModal.addEventListener("click", () => {
+      updateSebStatusUI();
+      els.sebModal.classList.remove("hidden");
+    });
+    els.btnCloseSebModal.addEventListener("click", () => {
+      els.sebModal.classList.add("hidden");
+    });
+    els.sebModal.addEventListener("click", (e) => {
+      if (e.target === els.sebModal) {
+        els.sebModal.classList.add("hidden");
+      }
+    });
+
+    els.btnDownloadSebConfig.addEventListener("click", () => {
+      const startURL = els.sebStartUrl.value.trim();
+      const quitURL = els.sebQuitUrl.value.trim() || "https://seb-quit.local/exit";
+      const browserViewMode = els.sebViewMode.value;
+      els.btnSebQuitLink.href = quitURL;
+
+      const xml = generateSebConfigXml({ startURL, quitURL, browserViewMode });
+      downloadTextFile("Examen_Tema2.seb", xml, "application/seb");
+      showBanner(
+        "Archivo Examen_Tema2.seb descargado. Haz doble clic sobre él para abrir el examen directamente en Safe Exam Browser.",
+        "info"
+      );
+    });
+
+    els.btnDownloadStandaloneHtml.addEventListener("click", () => {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      downloadTextFile("examen_tema2.html", htmlContent, "text/html;charset=utf-8");
+      showBanner(
+        "Archivo examen_tema2.html descargado. Puedes alojarlo o abrirlo mediante su ruta file:/// en Examen_Tema2.seb.",
+        "info"
+      );
+    });
+
+    els.btnToggleStrictKiosk.addEventListener("click", toggleStrictLockMode);
+
+    // Protecciones propias de Safe Exam Browser / Modo vigilancia
+    document.addEventListener("contextmenu", (e) => {
+      if (state.strictLockActive && !state.isFinished) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("copy", (e) => {
+      if (state.strictLockActive && !state.isFinished) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state.strictLockActive && !state.isFinished) {
+        state.focusLossCount += 1;
+        showBanner(
+          `Aviso de seguridad SEB: se ha detectado abandono de la ventana del examen (incidencia #${state.focusLossCount}).`,
+          "danger"
+        );
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (!state.isFinished && (isRunningInsideSEB || state.strictLockActive)) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    els.btnMarkReview.addEventListener("click", () => {
+      state.marked[state.currentIndex] = !state.marked[state.currentIndex];
+      renderQuestion();
+      renderSidebar();
+    });
+
+    els.btnClearOption.addEventListener("click", () => {
+      state.answers[state.currentIndex] = null;
+      renderQuestion();
+      renderSidebar();
+    });
+
+    els.btnPrev.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderQuestion();
+        renderSidebar();
+      }
+    });
+
+    els.btnNext.addEventListener("click", () => {
+      if (state.currentIndex < state.activeQuestions.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+        renderSidebar();
+      }
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.getAttribute("data-filter");
+        renderSidebar();
+      });
+    });
+
+    document.querySelectorAll(".rev-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.reviewFilter = btn.getAttribute("data-review-filter");
+        renderReviewList();
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      // Bloqueo de combinaciones de inspección/recarga en modo SEB / vigilancia
+      if (state.strictLockActive && !state.isFinished) {
+        const k = e.key.toLowerCase();
+        if (
+          e.key === "F12" ||
+          e.key === "F5" ||
+          ((e.ctrlKey || e.metaKey) && ["r", "u", "s", "p", "c", "v"].includes(k)) ||
+          ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c"].includes(k))
+        ) {
+          e.preventDefault();
+          return;
+        }
+      }
+
+      if (state.isFinished || state.isPaused) return;
+      const tag = e.target && e.target.tagName;
+      if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
+
+      const key = e.key.toLowerCase();
+      if (key === "arrowleft" && state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderQuestion();
+        renderSidebar();
+      } else if (key === "arrowright" && state.currentIndex < state.activeQuestions.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+        renderSidebar();
+      } else if (["a", "b", "c", "d"].includes(key)) {
+        const optIdx = OPTION_LETTERS.indexOf(key);
+        state.answers[state.currentIndex] = optIdx;
+        renderQuestion();
+        renderSidebar();
+      } else if (["1", "2", "3", "4"].includes(key)) {
+        const optIdx = parseInt(key, 10) - 1;
+        state.answers[state.currentIndex] = optIdx;
+        renderQuestion();
+        renderSidebar();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      updateSebStatusUI();
+      initOriginalSession(true);
+    });
+  </script>
+</body>
+</html>
